@@ -145,7 +145,7 @@ export function claudeToOpencode(lines, opts = {}) {
   function msgV2(i) {
     const base = { id: mid(i), time: { created: i.t } };
     const files = (i.files || []).map((f) => ({ data: f.data, mime: f.mime, source: { type: 'inline' }, ...(f.name ? { name: f.name } : {}) }));
-    if (i.k === 'compaction') return { ...base, type: 'compaction', status: 'completed', reason: i.auto ? 'auto' : 'manual', summary: i.text };
+    if (i.k === 'compaction') return { ...base, type: 'compaction', status: 'completed', reason: i.auto ? 'auto' : 'manual', summary: i.text, ...(/^2\.[0-6]\./.test(opts.version || '') ? { recent: '' } : {}) }; // OpenCode 2.0.18 refuses a summary without `recent`
     if (i.k === 'synthetic' && !files.length) return { ...base, type: 'synthetic', text: i.text };
     if (i.k !== 'assistant') return { ...base, type: 'user', text: i.text, ...(files.length ? { files } : {}) };
     const content = i.blocks.flatMap((b) => {

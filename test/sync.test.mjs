@@ -92,3 +92,9 @@ test('Every single damaged file in the shared folder is reported, whichever one 
     bins.forEach((f, i) => { const good = fs.readFileSync(f), bad = Buffer.from(good); bad[bad.length - 1] ^= 1; fs.writeFileSync(f, bad); const r = syncFolder(hub, { configDir: at(`b${i}`), code }); assert.match(r.from.map((x) => x.error || x.report.problems.join()).join(), /could not be verified/, `file ${i}`); fs.writeFileSync(f, good); });
   } finally { if (old === undefined) delete process.env.SESSIONFERRY_HOME; else process.env.SESSIONFERRY_HOME = old; }
 });
+test('refuses a folder inside the other one, also behind a link and before it exists', () => {
+  const r = fs.realpathSync(tmp()), real = path.join(r, 'real'), link = path.join(r, 'link'), id = uuid(); put(`${real}/projects/-p/${id}.jsonl`, line(id, '1')); fs.symlinkSync(real, link, 'junction');
+  for (const [a, b] of [[link, path.join(link, 'inner')], [link, path.join(real, 'new', 'deep')], [real, path.join(link, 'inner')]]) assert.throws(() => syncAccounts(a, b), /inside the other/, `${a} and ${b}`);
+  assert.throws(() => syncAccounts(link, real), /same folder/); assert.deepEqual(fs.readdirSync(real), ['projects']);
+  syncAccounts(link, path.join(r, 'link-second')); assert(fs.existsSync(path.join(r, 'link-second', 'projects/-p', `${id}.jsonl`)));
+});

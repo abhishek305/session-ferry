@@ -4,6 +4,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com), and versions 
 
 ## [Unreleased]
 
+- Fixed: a new account folder inside the other one was accepted when a folder above it was a link, for example a linked `~/.claude`
+- Fixed: OpenCode 2.0.18 refused sessions that Claude had summarised
+
 ## [1.0.0]
 
 First version.

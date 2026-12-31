@@ -37,7 +37,7 @@ function defaultModel() {
 const folder = (s) => { try { if (fs.statSync(s.cwd).isDirectory()) return s.cwd; } catch { /* gone */ } const d = path.join(os.homedir(), 'SessionFerry', 'Missing folders'); mkdirp(d); return d; };
 export const note = (s) => (s.cwd && fs.existsSync(s.cwd) ? '' : `Its folder ${s.cwd || ''} is not on this computer, so it opens from ~/SessionFerry/Missing folders.`);
 
-const build = (s, salt) => claudeToOpencode(s.rows, { cwd: folder(s), sessionId: s.id, title: s.title.slice(0, 100), format: v2() ? 'v2' : 'v1', model: v2() ? undefined : defaultModel() || undefined, salt });
+const build = (s, salt) => claudeToOpencode(s.rows, { cwd: folder(s), sessionId: s.id, title: s.title.slice(0, 100), format: v2() ? 'v2' : 'v1', version: detect().version, model: v2() ? undefined : defaultModel() || undefined, salt });
 export const newId = (s, salt = '') => sessionIdFor(s.id, build(s, salt).info.time.created, salt);
 function exported(tid, cwd) {
   const r = run(v2() ? ['session', 'export', tid] : ['export', tid], cwd), i = (r.stdout || '').indexOf('{');

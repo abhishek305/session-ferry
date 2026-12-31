@@ -26,6 +26,7 @@ Tested on Linux with Claude Code 2.1.358, Codex 0.180.0, OpenCode 1.19.6 and 2.7
 
 - v1 (`opencode import`) and v2 (`opencode session import`) use different JSON. The version is detected first.
 - Import runs in the session's own folder, because OpenCode ties a session to the folder it was imported from.
+- v2.0.18 refuses a compaction message without a `recent` text field. An empty one is accepted (ran, import and export only). 2.7.0 was accepted without it. Where it changed in between is not known, so it is sent to every 2.x below 2.7.
 - v2 answers a duplicate id with exit code 0, so the output is checked rather than the code.
 - v2 updates by delete and import. SessionFerry does this only if the session has not changed in OpenCode since the last sync. The previous copy is put back if the import fails.
 

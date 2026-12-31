@@ -276,8 +276,10 @@ function mergeMcp(sf, df, mapPath, rep, dryRun) {
 // ---------- the two ways to use it ----------
 
 export function looksLikeConfigDir(d) { return ['projects', 'settings.json', '.claude.json', 'history.jsonl', '.credentials.json'].some((x) => fs.existsSync(path.join(d, x))); }
+/** The true location of a folder, also when its last parts do not exist yet but a parent is a link. */
+const trueDir = (p) => { try { return fs.realpathSync(p); } catch { const up = path.dirname(p); return up === p ? p : path.join(trueDir(up), path.basename(p)); } };
 function assertSeparate(a, b) {
-  const r = (p) => { try { return fs.realpathSync(p); } catch { return path.resolve(p); } }, x = r(a), y = r(b);
+  const x = trueDir(path.resolve(a)), y = trueDir(path.resolve(b));
   if (x === y) throw new Error('Both sides are the same folder, so there is nothing to sync.');
   if (x.startsWith(y + path.sep) || y.startsWith(x + path.sep)) throw new Error('One folder is inside the other. Choose separate folders.');
 }
