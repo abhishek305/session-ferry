@@ -13,7 +13,7 @@ import * as chatgpt from './targets/chatgpt.mjs';
 import { chatSession, readClaudeCode } from './session.mjs';
 import { copyExtras } from './extras.mjs';
 import { extends_, trail } from './normalize.mjs';
-import { atomicWrite, dataDir, dropLocks, expand, mkdirp, plural, readJson, safeName, sha256, sleepSync, withLock } from './util.mjs';
+import { atomicWrite, dataDir, dropLocks, expand, listAll, mkdirp, plural, readJson, safeName, sha256, sleepSync, withLock } from './util.mjs';
 
 const TARGETS = { codex, opencode };
 const tilde = (p) => (p && p.startsWith(os.homedir()) ? '~' + p.slice(os.homedir().length) : p || '');
@@ -176,7 +176,7 @@ function archive(t, from) {
     atomicWrite(o, zlib.gzipSync(now), { mtime: new Date(st.mtimeMs) });
   };
   put(t.file, `${t.id}.jsonl`); const side = t.file.slice(0, -6);
-  if (fs.existsSync(side)) for (const r of fs.readdirSync(side, { recursive: true })) if (fs.statSync(path.join(side, String(r))).isFile()) put(path.join(side, String(r)), path.join(t.id, String(r)));
+  if (fs.existsSync(side)) for (const r of listAll(side)) if (fs.statSync(path.join(side, String(r))).isFile()) put(path.join(side, String(r)), path.join(t.id, String(r)));
 }
 
 async function toOther(req) {

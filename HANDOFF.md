@@ -103,14 +103,16 @@ Run on macOS (Darwin 27.0, Apple silicon) with Node 24.21 and invented data only
 | Check | Result |
 |---|---|
 | Build | Identical, byte for byte, to the files that were handed over |
-| Unit tests | 23 of 23, two of them new |
+| Unit tests | 24 of 24, three of them new |
 | `selftest` | 19 of 19, with OpenCode 2.0.18 installed. Codex skipped, not installed as a command |
 | Awkward situations | Claude Code 13 of 13, Claude app 4 of 4, OpenCode 2.0.18 5 of 5. The Codex and OpenCode 1 ones were not run |
 | Random histories | 1,000 of 1,000 of each kind |
 
 It found two bugs, both fixed with a test: a folder inside the other one was not noticed behind a link (`trueDir` in `src/code.mjs`), and OpenCode 2.0.18 refused summarised sessions (`recent` in `src/targets/opencode-convert.mjs`).
 
-Still open: `npm run test:real` has not run on a Mac or with the second fix, Windows is untested, and nothing has been pushed. CI covers the first two.
+The code was then pushed to https://github.com/abhishek305/session-ferry, public at the owner's choice. The first automatic run was green on Linux and macOS with Node 18.17 and 24. Windows with Node 18.17 failed, and that was a real bug: Node 18's recursive folder listing skips paths over about 260 characters on Windows, so files could be left out silently. `listAll` in `src/util.mjs` replaces it everywhere, and a test keeps the old call out of `src/`.
+
+Still open: the `real tools` workflow has not run since these fixes, no live account has been used, and there is no release yet. "First tasks" below starts from step 2.
 
 ## Evidence
 

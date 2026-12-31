@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import path from 'node:path';
-import { syncAccounts, syncFolder, cleanSettings, encodePath } from '../src/code.mjs'; import { tmp, uuid, put } from './helpers.mjs';
+import { syncAccounts, syncFolder, cleanSettings, encodePath } from '../src/code.mjs'; import { listAll } from '../src/util.mjs'; import { tmp, uuid, put } from './helpers.mjs';
 const line = (sid, text) => JSON.stringify({ type: 'user', uuid: uuid(), sessionId: sid, message: { content: text } }) + '\n';
 const texts = (dir) => { const s = new Set(); const w = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) w(p); else if (e.name.endsWith('.jsonl')) for (const l of fs.readFileSync(p, 'utf8').split('\n')) if (l) { const o = JSON.parse(l); if (o.message) s.add(o.message.content); } } }; if (fs.existsSync(path.join(dir, 'projects'))) w(path.join(dir, 'projects')); return s; };
 const nfiles = (d) => fs.readdirSync(path.join(d, 'projects/-p')).filter((x) => x.endsWith('.jsonl')).length;
@@ -97,4 +97,9 @@ test('refuses a folder inside the other one, also behind a link and before it ex
   for (const [a, b] of [[link, path.join(link, 'inner')], [link, path.join(real, 'new', 'deep')], [real, path.join(link, 'inner')]]) assert.throws(() => syncAccounts(a, b), /inside the other/, `${a} and ${b}`);
   assert.throws(() => syncAccounts(link, real), /same folder/); assert.deepEqual(fs.readdirSync(real), ['projects']);
   syncAccounts(link, path.join(r, 'link-second')); assert(fs.existsSync(path.join(r, 'link-second', 'projects/-p', `${id}.jsonl`)));
+});
+test('lists files behind very long paths, and survives links in a circle', () => {
+  const r = tmp(), long = path.join('a'.repeat(100), 'b'.repeat(100), 'c'.repeat(100)); put(path.join(r, long, 'deep.md'), 'x'); put(path.join(r, 'top.md'), 'x'); fs.symlinkSync(r, path.join(r, 'loop'), 'junction');
+  const got = listAll(r); for (const f of ['top.md', path.join(long, 'deep.md')]) assert.equal(got.filter((x) => x === f).length, 1, f);
+  for (const f of listAll('src').filter((x) => x.endsWith('.mjs'))) assert(!/readdirSync\([^;]*recursive: true/.test(fs.readFileSync(path.join('src', f), 'utf8')), `${f}: use listAll, Node 18 skips long paths on Windows`);
 });

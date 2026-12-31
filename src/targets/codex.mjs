@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import readline from 'node:readline';
-import { atomicWrite, expand, sha256, shq, toolEnv, uuidFrom, which, win } from '../util.mjs';
+import { atomicWrite, expand, listAll, sha256, shq, toolEnv, uuidFrom, which, win } from '../util.mjs';
 import { differences, ledgerOf, prefixed, values } from '../normalize.mjs';
 
 export const home = () => expand(process.env.CODEX_HOME || '~/.codex');
@@ -96,7 +96,7 @@ export function convert(s, { threadId, modelProvider = 'openai' }) {
 }
 
 function find(threadId) {
-  for (const root of ['sessions', 'archived_sessions']) { try { const hit = fs.readdirSync(path.join(home(), root), { recursive: true }).find((f) => String(f).endsWith(`-${threadId}.jsonl`)); if (hit) return path.join(home(), root, String(hit)); } catch { /* none yet */ } }
+  for (const root of ['sessions', 'archived_sessions']) { try { const hit = listAll(path.join(home(), root)).find((f) => String(f).endsWith(`-${threadId}.jsonl`)); if (hit) return path.join(home(), root, String(hit)); } catch { /* none yet */ } }
   return null;
 }
 export function newId(s, salt = '') { return !salt && /^[0-9a-f-]{36}$/i.test(s.id) ? s.id : uuidFrom(`codex:${s.id}:${salt}`); }

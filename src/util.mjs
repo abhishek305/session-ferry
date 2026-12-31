@@ -100,6 +100,16 @@ export function withLock(dir, fn, { waitMs = 15000 } = {}) {
 }
 function alive(pid) { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } }
 
+/** Every file and folder below a folder, as relative paths. Node 18's own recursive listing silently skips long paths on Windows. */
+export function listAll(root) {
+  const out = [];
+  const go = (rel, above) => {
+    const abs = path.join(root, rel), real = fs.realpathSync(abs); if (above.includes(real)) return; // a link back to a parent folder
+    for (const n of fs.readdirSync(abs)) { const r = path.join(rel, n); out.push(r); let dir = false; try { dir = fs.statSync(path.join(root, r)).isDirectory(); } catch { /* a broken link */ } if (dir) go(r, [...above, real]); }
+  };
+  go('', []); return out;
+}
+
 /** File name that is legal on macOS, Windows and Linux. */
 export function safeName(s, fallback = 'Untitled') {
   let n = String(s ?? '').slice(0, 300).normalize('NFC').replace(/[\u0000-\u001f\u007f<>:"/\\|?*\u202a-\u202e\u2066-\u2069]/g, ' ').replace(/\s+/g, ' ').trim();

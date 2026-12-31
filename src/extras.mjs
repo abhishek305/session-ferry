@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import * as codex from './targets/codex.mjs';
 import * as opencode from './targets/opencode.mjs';
-import { SECRET_FILE, atomicWrite, plural, readJson, dataDir, safeName, sha256 } from './util.mjs';
+import { SECRET_FILE, atomicWrite, listAll, plural, readJson, dataDir, safeName, sha256 } from './util.mjs';
 
 const left = new Set();
 const A = '<!-- sessionferry:start (moved from Claude; edits here are replaced on the next sync) -->', B = '<!-- sessionferry:end -->';
@@ -26,11 +26,11 @@ export function copyExtras(src, to) {
     const block = `${A}\n${mine}\n${B}`, i = cur?.indexOf(A) ?? -1, j = cur?.indexOf(B) ?? -1, next = i >= 0 && j > i ? cur.slice(0, i) + block + cur.slice(j + B.length) : cur?.trim() ? `${cur.trimEnd()}\n\n${block}\n` : `${block}\n`;
     if (next === cur) return 0; if (cur !== null) atomicWrite(`${t.rules}.before-sessionferry`, cur); atomicWrite(t.rules, next); return `Instructions added to ${path.basename(t.rules)}`;
   });
-  const tree = (from, toDir) => { let n = 0; for (const r of fs.readdirSync(from, { recursive: true })) { const f = path.join(from, String(r)); if (SECRET_FILE.test(path.basename(String(r)))) { left.add(path.basename(String(r))); continue; } if (!/(^|[\\/])(\.git|node_modules|\.trash)([\\/]|$)/.test(String(r)) && fs.statSync(f).isFile() && put(path.join(toDir, String(r)), fs.readFileSync(f))) n++; } return n; };
+  const tree = (from, toDir) => { let n = 0; for (const r of listAll(from)) { const f = path.join(from, String(r)); if (SECRET_FILE.test(path.basename(String(r)))) { left.add(path.basename(String(r))); continue; } if (!/(^|[\\/])(\.git|node_modules|\.trash)([\\/]|$)/.test(String(r)) && fs.statSync(f).isFile() && put(path.join(toDir, String(r)), fs.readFileSync(f))) n++; } return n; };
   if (to === 'codex') step('skill', () => { const d = path.join(src, 'skills'); let n = 0; for (const s of fs.existsSync(d) ? fs.readdirSync(d) : []) if (fs.existsSync(path.join(d, s, 'SKILL.md')) && tree(path.join(d, s), path.join(t.skills, s))) n++; return n; });
   step('command', () => {
     const d = path.join(src, 'commands'); let n = 0; if (!fs.existsSync(d)) return 0;
-    for (const r of fs.readdirSync(d, { recursive: true }).map(String).filter((x) => x.endsWith('.md'))) {
+    for (const r of listAll(d).map(String).filter((x) => x.endsWith('.md'))) {
       const body = fs.readFileSync(path.join(d, r), 'utf8'), nm = safeName(r.slice(0, -3).replace(/[\\/]/g, '-')).replace(/[^\w-]/g, '-').toLowerCase().slice(0, 60);
       if (to === 'opencode') { if (put(path.join(opencode.configHome(), 'commands', `${nm}.md`), body)) n++; } else { const fm = body.match(/^---\n([\s\S]*?)\n---\n?/), desc = fm?.[1].match(/^description:\s*(.+)$/m)?.[1].replace(/^["']|["']$/g, '') || `The /${nm} command from Claude Code`; if (put(path.join(t.skills, nm, 'SKILL.md'), `---\nname: ${nm}\ndescription: ${JSON.stringify(desc)}\n---\n\n${fm ? body.slice(fm[0].length) : body}`)) n++; }
     }
@@ -43,7 +43,7 @@ export function copyExtras(src, to) {
   });
   step('memory file', () => {
     const root = path.join(src, 'projects'), out = path.join(t.skills, 'claude-memory'); let n = 0; const list = [];
-    for (const p of fs.existsSync(root) ? fs.readdirSync(root) : []) { const m = path.join(root, p, 'memory'); if (!fs.existsSync(m)) continue; const files = fs.readdirSync(m, { recursive: true }).map(String).filter((x) => fs.statSync(path.join(m, x)).isFile()); if (!files.length) continue; n += tree(m, path.join(out, 'projects', p)); list.push(p); }
+    for (const p of fs.existsSync(root) ? fs.readdirSync(root) : []) { const m = path.join(root, p, 'memory'); if (!fs.existsSync(m)) continue; const files = listAll(m).map(String).filter((x) => fs.statSync(path.join(m, x)).isFile()); if (!files.length) continue; n += tree(m, path.join(out, 'projects', p)); list.push(p); }
     if (list.length) put(path.join(out, 'SKILL.md'), `---\nname: claude-memory\ndescription: Notes Claude saved about this user and their projects (preferences, decisions, corrections). Read at the start of work in any project listed inside.\n---\n\nEach folder under projects/ belongs to one project. Its name is the project's path with every symbol replaced by "-". Find the one matching the current folder, read MEMORY.md there first, then the files it points to.\n\n${list.map((p) => `- projects/${p}`).join('\n')}\n`);
     return n;
   });

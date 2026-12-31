@@ -11,7 +11,7 @@ import * as codex from './targets/codex.mjs';
 import * as opencode from './targets/opencode.mjs';
 import { startJob } from './engine.mjs';
 import { readClaudeCode } from './session.mjs';
-import { VERSION, plural, sha256, toolEnv } from './util.mjs';
+import { VERSION, listAll, plural, sha256, toolEnv } from './util.mjs';
 import { openDashboard } from './server.mjs';
 import { rich } from '../test/rich.mjs';
 import { odd } from '../test/odd.mjs';
@@ -27,7 +27,7 @@ function sandbox() {
 function live(root, who) { const h = path.join(root, who); fs.mkdirSync(path.join(h, 'Downloads'), { recursive: true }); process.env.HOME = h; process.env.USERPROFILE = h; if (os.homedir() !== h) throw new Error('This computer does not allow a separate test folder, so the test was not run. Nothing was changed.'); return h; }
 const put = (f, t) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, t); };
 const line = (id, t, par = null) => JSON.stringify({ type: 'user', uuid: crypto.randomUUID(), parentUuid: par, sessionId: id, timestamp: new Date().toISOString(), message: { role: 'user', content: t } }) + '\n';
-const files = (d) => (fs.existsSync(d) ? fs.readdirSync(d, { recursive: true }).map((x) => path.join(d, String(x))).filter((x) => fs.statSync(x).isFile()) : []);
+const files = (d) => (fs.existsSync(d) ? listAll(d).map((x) => path.join(d, String(x))).filter((x) => fs.statSync(x).isFile()) : []);
 const seed = (h, name, titles) => { const w = path.join(h, 'code', name), d = path.join(h, '.claude', 'projects', C.encodePath(w)); fs.mkdirSync(w, { recursive: true }); return { w, d, ids: titles.map((t, i) => { const id = crypto.randomUUID(); put(path.join(d, `${id}.jsonl`), rich(id, w, { compact: i % 2 === 1, branch: i === 2 }).replace('Rich session', t)); return id; }) }; };
 const aZip = (extra = []) => makeZip({ 'conversations.json': [chat(crypto.randomUUID(), 'Trip to Goa', [msg('human', 'Plan 4 days in Goa, budget ₹40,000 🌴'), msg('assistant', 'Day 1: Panjim and Fontainhas.')]), chat(crypto.randomUUID(), 'Launch plan', [msg('human', 'Draft the launch plan', { files: [{ file_name: 'brief.pdf' }] }), msg('assistant', 'Here is the plan.')]), ...extra], 'projects.json': [{ uuid: crypto.randomUUID(), name: 'Home renovation', prompt_template: 'Be brief.', docs: [{ filename: 'rooms.md', content: 'Kitchen first' }] }], 'users.json': [{ uuid: 'acc-1', full_name: 'Sample', email_address: 'sample@example.com' }] });
 const old = (f) => { const t = new Date(Date.now() - 60000); fs.utimesSync(f, t, t); };

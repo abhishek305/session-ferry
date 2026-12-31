@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com), and versions 
 ## [Unreleased]
 
 - Fixed: a new account folder inside the other one was accepted when a folder above it was a link, for example a linked `~/.claude`
+- Fixed: on Windows with Node 18, files in folders with very long paths could be left out without a message
+- Setup steps that work from a clone
 - Fixed: OpenCode 2.0.18 refused sessions that Claude had summarised
 
 ## [1.0.0]
