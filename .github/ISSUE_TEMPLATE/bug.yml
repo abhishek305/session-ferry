@@ -26,6 +26,6 @@ body:
   - type: textarea
     id: selftest
     attributes:
-      label: Output of "node sessionferry.cjs selftest"
+      label: Output of "node dist/sessionferry.cjs selftest"
       render: text
     validations: { required: true }

@@ -14,15 +14,30 @@ You switched accounts, bought a new laptop or want to try another tool, and all 
 
 ## Start
 
-You need [Node.js](https://nodejs.org) 18.17 or newer. Download `sessionferry.cjs` from the Releases page, then:
+You need [Node.js](https://nodejs.org) 18.17 or newer and [Git](https://git-scm.com). In a terminal, run these one at a time:
 
 ```bash
-node sessionferry.cjs
+git clone https://github.com/abhishek305/session-ferry.git
+cd session-ferry
+npm ci
+npm run build
 ```
 
-A page opens. Choose **From**, choose **To**, press **Sync**.
+Try it with sample sessions first. This leaves your own alone:
 
-Want to look first? `node sessionferry.cjs demo` opens the same page with sample sessions and leaves yours alone.
+```bash
+node dist/sessionferry.cjs demo
+```
+
+When you are ready, press Ctrl+C to stop the demo, and start it for real:
+
+```bash
+node dist/sessionferry.cjs
+```
+
+A page opens in your browser. Choose **From**, choose **To**, press **Sync**. Nothing is copied before that.
+
+No Git, using Windows, or something went wrong? See [Install](docs/GUIDE.md#install) in the guide.
 
 ## Where it can go
 
@@ -43,7 +58,7 @@ SessionFerry has no runtime dependencies and makes no internet connections of it
 
 ## How well is it tested?
 
-`node sessionferry.cjs selftest` runs about 20 real syncs on your own computer with invented data, in under a minute. The project also resumes synced sessions in the real Claude Code, Codex and OpenCode, and runs more than 40 awkward situations such as full disks, killed syncs and damaged files. See [docs/TESTING.md](docs/TESTING.md).
+`node dist/sessionferry.cjs selftest` runs about 20 real syncs on your own computer with invented data, in under a minute. The project also resumes synced sessions in the real Claude Code, Codex and OpenCode, and runs more than 40 awkward situations such as full disks, killed syncs and damaged files. See [docs/TESTING.md](docs/TESTING.md).
 
 These tools can change their session formats at any time. If something breaks after an update, please [open an issue](../../issues/new/choose).
 

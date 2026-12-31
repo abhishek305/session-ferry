@@ -40,5 +40,11 @@
     "sync",
     "migrate"
   ],
-  "author": "SessionFerry contributors"
+  "author": "SessionFerry contributors",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/abhishek305/session-ferry.git"
+  },
+  "homepage": "https://github.com/abhishek305/session-ferry#readme",
+  "bugs": "https://github.com/abhishek305/session-ferry/issues"
 }

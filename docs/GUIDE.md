@@ -13,22 +13,52 @@
 
 ## Install
 
-**Mac**
+The steps are the same on Mac, Windows and Linux.
 
-1. Install Node.js 18.17 or newer from [nodejs.org](https://nodejs.org).
-2. Save `sessionferry.cjs` in Downloads.
-3. Open Terminal and run:
+1. Install Node.js 18.17 or newer from [nodejs.org](https://nodejs.org). Check it with `node --version`.
+2. Get the code. With Git:
 
    ```bash
-   cd ~/Downloads
-   node sessionferry.cjs
+   git clone https://github.com/abhishek305/session-ferry.git
+   cd session-ferry
    ```
 
-4. If macOS asks whether Terminal may open Downloads or a cloud folder, choose **Allow**.
+   Without Git: on the [project page](https://github.com/abhishek305/session-ferry), choose **Code**, then **Download ZIP**. Unzip it and open a terminal in that folder.
+3. Build it. This takes a few seconds:
 
-**Windows and Linux:** the same, in PowerShell or your terminal.
+   ```bash
+   npm ci
+   npm run build
+   ```
 
-**Without Node.js:** open `sessionferry.mcpb` in Claude Desktop to install it as an extension. Then ask Claude: "Open the sync screen".
+   A warning about blocked install scripts is harmless.
+4. Check it on your computer, with invented sessions:
+
+   ```bash
+   node dist/sessionferry.cjs selftest
+   ```
+
+5. Start it:
+
+   ```bash
+   node dist/sessionferry.cjs
+   ```
+
+Keep the terminal open while you use the page. Press Ctrl+C to stop. Run all commands in this guide from the `session-ferry` folder.
+
+**If a step fails**
+
+| You see | Do this |
+|---|---|
+| `command not found: npm`, or `npm` is not recognized | Install Node.js, then open a new terminal |
+| PowerShell says running scripts is disabled | Type `npm.cmd` instead of `npm`, or use Command Prompt |
+| `Cannot find module ... dist/sessionferry.cjs` | Run `npm run build` first, inside the `session-ferry` folder |
+| No page opens | Open the link shown in the terminal. It works once. For a new one, start SessionFerry again |
+| macOS asks whether Terminal may open Downloads or a cloud folder | Choose **Allow** |
+
+**Update to the newest version:** run `git pull`, then `npm ci` and `npm run build`.
+
+**Claude Desktop extension:** the build also makes `dist/sessionferry.mcpb`. Open that file to install it.
 
 ## Two Claude Code accounts on one computer
 
@@ -83,7 +113,7 @@ If you use the Codex view in the ChatGPT desktop app, sync to **OpenAI Codex** i
 [Anthropic does not support moving data between personal accounts](https://support.claude.com/en/articles/9450526-export-your-claude-data), so old chats do not appear in the new sidebar. Instead, Claude in the new account can search and read all of them.
 
 1. In the old account, on the web or in Claude Desktop, open **Settings > Privacy > Export data**. Save the file from the email in Downloads. It does not matter if Safari unzips it.
-2. In Claude Desktop, sign in to the new account and open `sessionferry.mcpb` to install it.
+2. In Claude Desktop, sign in to the new account and open `dist/sessionferry.mcpb` to install it.
 3. Ask Claude about an old chat. The first time, it asks whether to add the export.
 
 To rebuild projects in the new sidebar, ask Claude to "make a rebuild kit".
@@ -93,7 +123,7 @@ Moving into a Team or Enterprise workspace with the same email? Use [Anthropic's
 Any MCP client can use the same history:
 
 ```bash
-codex mcp add sessionferry -- node /full/path/to/sessionferry.cjs mcp
+codex mcp add sessionferry -- node /full/path/to/session-ferry/dist/sessionferry.cjs mcp
 ```
 
 ## What is kept
@@ -122,17 +152,17 @@ Anthropic's app export leaves out original uploads, artifacts, and Office or PDF
 
 ## Commands
 
-Everything works without the page too. `node sessionferry.cjs --help` lists every command.
+Everything works without the page too. `node dist/sessionferry.cjs --help` lists every command.
 
 ```bash
-node sessionferry.cjs to codex
-node sessionferry.cjs to opencode
-node sessionferry.cjs to chatgpt
-node sessionferry.cjs sync --account ~/.claude-second --watch
-node sessionferry.cjs sync --folder "~/Dropbox/SessionFerry"
+node dist/sessionferry.cjs to codex
+node dist/sessionferry.cjs to opencode
+node dist/sessionferry.cjs to chatgpt
+node dist/sessionferry.cjs sync --account ~/.claude-second --watch
+node dist/sessionferry.cjs sync --folder "~/Dropbox/SessionFerry"
 ```
 
-Add `--dry-run` to `sync` to see what would happen first. Claude Code deletes sessions after 30 days by default. `node sessionferry.cjs keep` makes it keep them for 10 years.
+Add `--dry-run` to `sync` to see what would happen first. Claude Code deletes sessions after 30 days by default. `node dist/sessionferry.cjs keep` makes it keep them for 10 years.
 
 ## If something fails
 
@@ -147,11 +177,11 @@ Each failed item is tried three times, then shows its reason. Fix the cause and 
 | Not allowed to open your Downloads folder | On a Mac: System Settings, Privacy & Security, Files and Folders |
 | The copy does not match the original | Please open an issue. The original is untouched |
 
-Still stuck? Run `node sessionferry.cjs selftest` and include its output in an [issue](../../../issues/new/choose). It contains no personal data.
+Still stuck? Run `node dist/sessionferry.cjs selftest` and include its output in an [issue](../../../issues/new/choose). It contains no personal data.
 
 ## Remove it
 
-Delete the program and these folders:
+Delete the `session-ferry` folder and these folders:
 
 - `~/.sessionferry`: saved chats, compressed originals, sync records and the pairing code
 - `~/SessionFerry`: files made for ChatGPT and the rebuild kit

@@ -4,14 +4,14 @@ Thank you for helping. Bug reports from real computers are the most useful thing
 
 ## Report a problem
 
-Run `node sessionferry.cjs selftest` and include its output. **Do not attach real session files:** they can contain secrets. Describe the shape of the problem or make a small invented example.
+Run `node dist/sessionferry.cjs selftest` and include its output. **Do not attach real session files:** they can contain secrets. Describe the shape of the problem or make a small invented example.
 
 Security problems go through the **Security** tab, not a public issue. See [SECURITY.md](SECURITY.md).
 
 ## Change the code
 
 ```bash
-npm install
+npm ci
 npm test
 npm run build
 node dist/sessionferry.cjs selftest
