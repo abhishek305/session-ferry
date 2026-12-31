@@ -110,7 +110,7 @@ Run on macOS (Darwin 27.0, Apple silicon) with Node 24.21 and invented data only
 
 It found two bugs, both fixed with a test: a folder inside the other one was not noticed behind a link (`trueDir` in `src/code.mjs`), and OpenCode 2.0.18 refused summarised sessions (`recent` in `src/targets/opencode-convert.mjs`).
 
-The code was then pushed to https://github.com/abhishek305/session-ferry, public at the owner's choice. The first automatic run was green on Linux and macOS with Node 18.17 and 24. Windows with Node 18.17 failed, and that was a real bug: Node 18's recursive folder listing skips paths over about 260 characters on Windows, so files could be left out silently. `listAll` in `src/util.mjs` replaces it everywhere, and a test keeps the old call out of `src/`.
+The code was then pushed to https://github.com/abhishek305/session-ferry, public at the owner's choice. The first automatic run was green on Linux and macOS with Node 18.17 and 24. Windows with Node 18.17 failed, and that was a real bug: Node 18's recursive folder listing skips paths over about 260 characters on Windows, so files could be left out silently. `listAll` in `src/util.mjs` replaces it everywhere, and a test keeps the old call out of `src/`. With that fix, all six combinations of Linux, macOS and Windows with Node 18.17 and 24 are green (commit fb60354).
 
 Still open: the `real tools` workflow has not run since these fixes, no live account has been used, and there is no release yet. "First tasks" below starts from step 2.
 

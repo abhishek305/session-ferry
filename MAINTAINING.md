@@ -6,7 +6,7 @@ For whoever looks after the project next. For the history, the decisions and the
 
 `https://github.com/abhishek305/session-ferry`, public since 31 December 2026. The owner chose to publish before every check below was done, so finish what is open.
 
-- [ ] The **test** workflow is green on macOS, Windows and Linux.
+- [x] The **test** workflow is green on macOS, Windows and Linux (31 December 2026, commit fb60354).
 - [ ] The **real tools** workflow is green. Start it by hand from the Actions tab.
 - [ ] The by-hand list in [docs/TESTING.md](docs/TESTING.md) is done with real accounts.
 - [ ] Security settings: private vulnerability reporting, Dependabot alerts, secret scanning and push protection are on. `SECURITY.md` sends people to private reporting, so that one comes first.
