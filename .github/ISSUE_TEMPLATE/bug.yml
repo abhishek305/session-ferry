@@ -1,0 +1,31 @@
+name: Something went wrong
+description: A sync failed, or a copy is not right
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Please do not attach session files. They can contain secrets."
+  - type: dropdown
+    id: route
+    attributes:
+      label: What were you syncing?
+      options: ["Claude Code to another account", "Claude Code to another computer", "To OpenAI Codex", "To OpenCode", "To ChatGPT", "Claude app chats", "Something else"]
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: Copy the message shown next to the failed item.
+    validations: { required: true }
+  - type: dropdown
+    id: lost
+    attributes:
+      label: Is anything missing or changed in your original sessions?
+      options: ["No", "Yes", "Not sure"]
+    validations: { required: true }
+  - type: textarea
+    id: selftest
+    attributes:
+      label: Output of "node sessionferry.cjs selftest"
+      render: text
+    validations: { required: true }

@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.lab/
+.DS_Store
+*.log
+# Never commit real data
+*.jsonl
+*.zip
+pairing.json
+.sessionferry/
+.env*

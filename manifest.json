@@ -1,0 +1,21 @@
+{
+  "manifest_version": "0.3",
+  "name": "sessionferry",
+  "display_name": "SessionFerry",
+  "version": "1.0.0",
+  "description": "Gives Claude your full history from a previous account: chats, projects, files and memory. Also syncs Claude Code sessions.",
+  "long_description": "SessionFerry reads the official data export from your old Claude account and lets Claude search and read all of it, word for word, in your new account. SessionFerry itself makes no internet connections. It can also keep Claude Code sessions, memory, skills and settings in sync between two accounts or two computers.\n\nThis is an independent tool. It is not made or endorsed by Anthropic.",
+  "author": { "name": "SessionFerry contributors" },
+  "icon": "icon.png",
+  "server": { "type": "node", "entry_point": "server/index.js", "mcp_config": { "command": "node", "args": ["${__dirname}/server/index.js"], "env": { "SESSIONFERRY_EXPORTS": "${user_config.exports_folder}", "SESSIONFERRY_SYNC_FOLDER": "${user_config.sync_folder}", "SESSIONFERRY_OTHER_ACCOUNT": "${user_config.other_account_folder}", "SESSIONFERRY_PAIRING_CODE": "${user_config.pairing_code}" } } },
+  "user_config": {
+    "exports_folder": { "type": "directory", "title": "Folder with your Claude export", "description": "Where you download the export .zip. New exports here are picked up by themselves.", "required": false, "default": "${HOME}/Downloads" },
+    "sync_folder": { "type": "directory", "title": "Claude Code: shared folder (optional)", "description": "To sync Claude Code between two computers, choose a folder in Google Drive, Dropbox or iCloud, the same one on both. Files in it are encrypted.", "required": false, "default": "" },
+    "pairing_code": { "type": "string", "title": "Pairing code (optional)", "description": "Only for the shared folder, and only on the second computer. The first computer shows it in the sync screen.", "sensitive": true, "required": false, "default": "" },
+    "other_account_folder": { "type": "directory", "title": "Claude Code: second account's folder (optional)", "description": "To sync two Claude Code accounts on this computer, choose the other account's folder, for example .claude-new in your home folder.", "required": false, "default": "" }
+  },
+  "tools_generated": false,
+  "tools": [],
+  "compatibility": { "platforms": ["darwin", "win32", "linux"], "runtimes": { "node": ">=18.17.0" } },
+  "license": "MIT"
+}

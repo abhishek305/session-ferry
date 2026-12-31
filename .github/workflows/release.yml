@@ -1,0 +1,23 @@
+name: release
+on:
+  push: { tags: ["v*"] }
+permissions: { contents: read }
+jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+  publish:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version: "24" }
+      - run: npm ci
+      - name: The tag must match the version
+        run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+      - run: npm run build
+      - run: cd dist && sha256sum sessionferry.cjs sessionferry.mcpb > SHA256SUMS.txt
+      - run: gh release create "$GITHUB_REF_NAME" dist/sessionferry.cjs dist/sessionferry.mcpb dist/SHA256SUMS.txt --title "SessionFerry $GITHUB_REF_NAME" --generate-notes --verify-tag
+        env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }

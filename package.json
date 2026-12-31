@@ -1,0 +1,44 @@
+{
+  "name": "sessionferry",
+  "version": "1.0.0",
+  "description": "Move your AI sessions between Claude accounts, OpenAI Codex, OpenCode and ChatGPT. No API keys.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.17"
+  },
+  "scripts": {
+    "test": "node --test test/sync.test.mjs test/vault.test.mjs test/convert.test.mjs",
+    "build": "node build.mjs",
+    "prepack": "npm run build",
+    "test:real": "node test/real.mjs",
+    "test:campaign": "node test/campaign.mjs",
+    "test:scenarios": "node test/scenarios.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  },
+  "bin": {
+    "sessionferry": "dist/sessionferry.cjs"
+  },
+  "files": [
+    "dist/sessionferry.cjs",
+    "dist/sessionferry.mcpb",
+    "SECURITY.md",
+    "THIRD-PARTY-NOTICES.md",
+    "CHANGELOG.md",
+    "docs/GUIDE.md",
+    "docs/FONT-LICENSE.txt"
+  ],
+  "keywords": [
+    "claude",
+    "claude-code",
+    "codex",
+    "opencode",
+    "chatgpt",
+    "session",
+    "sync",
+    "migrate"
+  ],
+  "author": "SessionFerry contributors"
+}
